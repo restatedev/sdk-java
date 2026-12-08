@@ -27,7 +27,7 @@ workflows:
         - 'dawidd6/action-download-artifact@v21'
         - 'docker/setup-docker-action@v5.6.0'
         - 'gradle/actions@v6.4.1'
-        - 'restatedev/e2e@v2.2'
+        - 'restatedev/e2e@v2.3'
     '.github/workflows/integration.yaml':
         - 'actions-rust-lang/setup-rust-toolchain@v1.17.0'
         - 'actions/checkout@v6.1.0'
@@ -36,7 +36,7 @@ workflows:
         - 'dawidd6/action-download-artifact@v21'
         - 'docker/setup-docker-action@v5.6.0'
         - 'gradle/actions@v6.4.1'
-        - 'restatedev/e2e@v2.2'
+        - 'restatedev/e2e@v2.3'
         - 'warpbuilds/cache@v1.4.13'
     '.github/workflows/native.yaml':
         - 'actions-rust-lang/setup-rust-toolchain@v1.17.0'
@@ -145,11 +145,6 @@ dependencies:
         commit: 'sha1-7ec28a010822b4626af4874f9448a4b05ac6f3e5'
         owner_id: 5429470
         repo_id: 398780917
-    'enricomi/publish-unit-test-result-action@v2':
-        ref: 'v2'
-        commit: 'sha1-7622c5bf3d112a72ab4fa3951c2aa5723d8ab92d'
-        owner_id: 44700269
-        repo_id: 290227969
     'enricomi/publish-unit-test-result-action@v2.25.0':
         ref: 'v2.25.0'
         commit: 'sha1-7622c5bf3d112a72ab4fa3951c2aa5723d8ab92d'
@@ -170,15 +165,14 @@ dependencies:
         commit: 'sha1-895164fc90f5c493e72693c919c6cf269af158eb'
         owner_id: 223181266
         repo_id: 1032749534
-    'restatedev/e2e@v2.2':
-        ref: 'v2.2'
-        commit: 'sha1-edd926b59e51af418b95c143220c0a2a62b7fd7b'
+    'restatedev/e2e@v2.3':
+        ref: 'v2.3'
+        commit: 'sha1-c1d2b7dd180373733f5673ebc6f27b984483672e'
         owner_id: 97341811
         repo_id: 489007488
         uses:
             - 'actions/setup-java@v4'
             - 'actions/upload-artifact@v4'
-            - 'enricomi/publish-unit-test-result-action@v2'
     'swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4':
         ref: 'v2.9.1'
         commit: 'sha1-c19371144df3bb44fab255c43d04cbc2ab54d1c4'

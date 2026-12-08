@@ -133,7 +133,7 @@ jobs:
 
       - name: Run test tool
         continue-on-error: ${{ inputs.continueOnError == 'true' }}
-        uses: restatedev/e2e/sdk-tests@v2.2
+        uses: restatedev/e2e/sdk-tests@v2.3
         with:
           envVars: ${{ inputs.envVars }}
           # Scope/limit key need the FFM state machine (protocol v7, JRE >= 23). On the legacy
