@@ -145,6 +145,11 @@ dependencies:
         commit: 'sha1-7ec28a010822b4626af4874f9448a4b05ac6f3e5'
         owner_id: 5429470
         repo_id: 398780917
+    'enricomi/publish-unit-test-result-action@v2':
+        ref: 'v2'
+        commit: 'sha1-7622c5bf3d112a72ab4fa3951c2aa5723d8ab92d'
+        owner_id: 44700269
+        repo_id: 290227969
     'enricomi/publish-unit-test-result-action@v2.25.0':
         ref: 'v2.25.0'
         commit: 'sha1-7622c5bf3d112a72ab4fa3951c2aa5723d8ab92d'
@@ -173,6 +178,7 @@ dependencies:
         uses:
             - 'actions/setup-java@v4'
             - 'actions/upload-artifact@v4'
+            - 'enricomi/publish-unit-test-result-action@v2'
     'swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4':
         ref: 'v2.9.1'
         commit: 'sha1-c19371144df3bb44fab255c43d04cbc2ab54d1c4'
