@@ -14,6 +14,7 @@ import dev.restate.sdk.kotlin.*
 import dev.restate.sdk.kotlin.get
 import dev.restate.sdk.testservices.contracts.VirtualObjectCommandInterpreter
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 
@@ -176,6 +177,11 @@ class VirtualObjectCommandInterpreterImpl : VirtualObjectCommandInterpreter {
           }
       is VirtualObjectCommandInterpreter.RunReturns ->
           runAsync<String>("run-returns-${this.value}") { this.value }
+      is VirtualObjectCommandInterpreter.RunSleeps ->
+          runAsync<String>("run-sleeps-${this.value}") {
+            delay(this.durationMillis.milliseconds)
+            this.value
+          }
       is VirtualObjectCommandInterpreter.Sleep ->
           timer("command-timer", this.timeoutMillis.milliseconds).map { "sleep" }
       is VirtualObjectCommandInterpreter.CreateSignal -> signal<String>(this.signalName)

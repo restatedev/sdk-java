@@ -1,0 +1,18 @@
+# Tests excluded on every JRE, i.e. features the Java SDK doesn't support on either state machine.
+#
+# * GetStateWithProjection: needs get state without journaling (ephemeral get, service protocol
+#   v8). The Java SDK doesn't expose it yet (sdk-core/src/main/rust/src/lib.rs aborts on
+#   EphemeralNotificationReady), and MapObject has no getProject handler.
+#
+# Used for the JRE >= 23 CI legs. Keep .tools/exclusions-legacy-statemachine.yaml a superset of
+# this file: only one exclusions file can be passed per run.
+exclusions:
+  "default":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"
+  "lazyState":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"
+  "threeNodes":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"

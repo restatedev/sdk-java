@@ -38,6 +38,13 @@ interface VirtualObjectCommandInterpreter {
   @SerialName("runReturns")
   data class RunReturns(val value: String) : AwaitableCommand
 
+  // This is serialized as `{"type": "runSleeps", ...}`
+  // A ctx.run whose closure sleeps (in-process, NOT ctx.sleep) for `durationMillis`, then returns
+  // `value`.
+  @Serializable
+  @SerialName("runSleeps")
+  data class RunSleeps(val durationMillis: Long, val value: String) : AwaitableCommand
+
   // This is serialized as `{"type": "createSignal", ...}`
   // Awaits a named signal on the current invocation.
   @Serializable

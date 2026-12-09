@@ -1,9 +1,39 @@
 # Tests excluded when the SDK runs on the legacy (pure-Java) state machine, i.e. on JRE < 23,
 # where the Panama/FFM state machine is unavailable and only service protocol v6 is negotiated.
+# This file is passed via `--exclusions-file` only for the JRE 17 and 21 CI legs; the JRE 25 leg
+# uses .tools/exclusions.yaml. This file must stay a superset of that one.
 #
-# Scope and limit key require service protocol v7 (native/FFM state machine, JRE >= 23), so these
-# tests must be skipped on the legacy state machine. This file is passed via `--exclusions-file`
-# only for the JRE 17 and 21 CI legs; the JRE 25 leg runs them.
+# * Everything in .tools/exclusions.yaml (GetStateWithProjection).
+# * ServiceToServiceScopeConcurrency: scope and limit key require service protocol v7.
+# * Preemption (awaiting variants): eager suspension relies on the AwaitingOn message, which only
+#   exists since service protocol v7. noPreemptionWhileRunning still runs: it checks the invocation
+#   is NOT preempted.
+# * Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse and SignalsFuzz: the legacy state
+#   machine doesn't handle the same signal delivered more than once (restatedev/e2e#459). Fixed
+#   only in the shared core.
 exclusions:
+  "alwaysSuspending":
+  - "dev.restate.sdktesting.tests.Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse"
+  - "dev.restate.sdktesting.tests.SignalsFuzz.randomAwaitsAndSignals"
   "default":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"
+  - "dev.restate.sdktesting.tests.Preemption.preemptWhileAwaiting"
+  - "dev.restate.sdktesting.tests.Preemption.preemptWhileAwaitingSignal"
   - "dev.restate.sdktesting.tests.ServiceToServiceScopeConcurrency.scopeAndLimitKeyArePropagatedOnServiceToServiceCalls"
+  - "dev.restate.sdktesting.tests.Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse"
+  - "dev.restate.sdktesting.tests.SignalsFuzz.randomAwaitsAndSignals"
+  "lazyState":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"
+  "singleThreadSinglePartition":
+  - "dev.restate.sdktesting.tests.Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse"
+  - "dev.restate.sdktesting.tests.SignalsFuzz.randomAwaitsAndSignals"
+  "threeNodes":
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valueAbsent"
+  - "dev.restate.sdktesting.tests.GetStateWithProjection.valuePresent"
+  - "dev.restate.sdktesting.tests.Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse"
+  - "dev.restate.sdktesting.tests.SignalsFuzz.randomAwaitsAndSignals"
+  "threeNodesAlwaysSuspending":
+  - "dev.restate.sdktesting.tests.Signals.sameSignalDeliveredTwiceWhileAwaitingSomethingElse"
+  - "dev.restate.sdktesting.tests.SignalsFuzz.randomAwaitsAndSignals"
