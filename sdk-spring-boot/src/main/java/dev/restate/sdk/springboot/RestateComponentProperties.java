@@ -311,36 +311,24 @@ public class RestateComponentProperties {
   }
 
   /**
-   * When set to {@code false}, Restate never preempts invocations to this service, with all its
-   * handlers. Preemption means that when the restate-server runs out of concurrency capacity, it
-   * can eagerly suspend an invocation that is waiting on an await point (e.g. a timer, a call
-   * response, an awakeable), to free up capacity for other invocations. Non-preemptable invocations
-   * still suspend when the inactivity timeout fires.
+   * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+   * suspending it before {@link #getInactivityTimeout()} expires, in order to free up capacity for
+   * other invocations. Disabling preemption keeps this invocation's resources held while it waits,
+   * at the cost of capacity for other invocations.
    *
-   * <p>If unset, the restate-server treats the service as preemptable ({@code true}). Can be
-   * overridden per-handler in {@link #getHandlers()}.
-   *
-   * <p><b>NOTE:</b> This setting requires a restate-server supporting the service discovery
-   * protocol V6. When registering against an older restate-server, this setting is ignored, as
-   * older restate-server versions never preempt invocations.
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
    */
   public @Nullable Boolean getPreemptable() {
     return preemptable;
   }
 
   /**
-   * When set to {@code false}, Restate never preempts invocations to this service, with all its
-   * handlers. Preemption means that when the restate-server runs out of concurrency capacity, it
-   * can eagerly suspend an invocation that is waiting on an await point (e.g. a timer, a call
-   * response, an awakeable), to free up capacity for other invocations. Non-preemptable invocations
-   * still suspend when the inactivity timeout fires.
+   * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+   * suspending it before {@link #getInactivityTimeout()} expires, in order to free up capacity for
+   * other invocations. Disabling preemption keeps this invocation's resources held while it waits,
+   * at the cost of capacity for other invocations.
    *
-   * <p>If unset, the restate-server treats the service as preemptable ({@code true}). Can be
-   * overridden per-handler in {@link #getHandlers()}.
-   *
-   * <p><b>NOTE:</b> This setting requires a restate-server supporting the service discovery
-   * protocol V6. When registering against an older restate-server, this setting is ignored, as
-   * older restate-server versions never preempt invocations.
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
    */
   public void setPreemptable(@Nullable Boolean preemptable) {
     this.preemptable = preemptable;

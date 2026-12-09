@@ -281,9 +281,7 @@ public class RestateComponentsProperties {
    * Default preemptable setting for all services. Can be overridden per-service in {@link
    * #getComponents()}.
    *
-   * <p><b>NOTE:</b> This setting requires a restate-server supporting the service discovery
-   * protocol V6. When registering against an older restate-server, this setting is ignored, as
-   * older restate-server versions never preempt invocations.
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
    *
    * @see RestateComponentProperties#getPreemptable()
    */
@@ -295,9 +293,7 @@ public class RestateComponentsProperties {
    * Default preemptable setting for all services. Can be overridden per-service in {@link
    * #getComponents()}.
    *
-   * <p><b>NOTE:</b> This setting requires a restate-server supporting the service discovery
-   * protocol V6. When registering against an older restate-server, this setting is ignored, as
-   * older restate-server versions never preempt invocations.
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
    */
   public void setPreemptable(@Nullable Boolean preemptable) {
     this.preemptable = preemptable;

@@ -166,21 +166,12 @@ var ServiceDefinition.Configurator.ingressPrivate: Boolean?
   }
 
 /**
- * When set to `false`, Restate never preempts invocations to this service, with all its handlers.
- * Preemption means that when the restate-server runs out of concurrency capacity, it can eagerly
- * suspend an invocation that is waiting on an await point (e.g. a timer, a call response, an
- * awakeable), to free up capacity for other invocations. Non-preemptable invocations still suspend
- * when the [inactivityTimeout] fires.
+ * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+ * suspending it before [inactivityTimeout] expires, in order to free up capacity for other
+ * invocations. Disabling preemption keeps this invocation's resources held while it waits, at the
+ * cost of capacity for other invocations.
  *
- * Use this when suspending and later replaying invocations of this service is undesirable, e.g.
- * because resuming them is expensive.
- *
- * If unset, the restate-server treats the service as preemptable (`true`). A handler can override
- * this value with [HandlerDefinition.Configurator.preemptable].
- *
- * *NOTE:* This setting requires a restate-server supporting the service discovery protocol V6. When
- * registering against an older restate-server, this setting is ignored, as older restate-server
- * versions never preempt invocations.
+ * *Note:* Supported only with restate-server >= 1.8.2.
  */
 var ServiceDefinition.Configurator.preemptable: Boolean?
   get() {
@@ -341,21 +332,14 @@ var HandlerDefinition.Configurator.ingressPrivate: Boolean?
   }
 
 /**
- * When set to `false`, Restate never preempts invocations to this handler. Preemption means that
- * when the restate-server runs out of concurrency capacity, it can eagerly suspend an invocation
- * that is waiting on an await point (e.g. a timer, a call response, an awakeable), to free up
- * capacity for other invocations. Non-preemptable invocations still suspend when the
- * [inactivityTimeout] fires.
+ * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+ * suspending it before [inactivityTimeout] expires, in order to free up capacity for other
+ * invocations. Disabling preemption keeps this invocation's resources held while it waits, at the
+ * cost of capacity for other invocations.
  *
- * Use this when suspending and later replaying invocations of this handler is undesirable, e.g.
- * because resuming them is expensive.
+ * If unset, the service-level `preemptable` setting applies, which defaults to `true`.
  *
- * This overrides the value set for the service. If unset both here and on the service, the
- * restate-server treats the handler as preemptable (`true`).
- *
- * *NOTE:* This setting requires a restate-server supporting the service discovery protocol V6. When
- * registering against an older restate-server, this setting is ignored, as older restate-server
- * versions never preempt invocations.
+ * *Note:* Supported only with restate-server >= 1.8.2.
  */
 var HandlerDefinition.Configurator.preemptable: Boolean?
   get() {
