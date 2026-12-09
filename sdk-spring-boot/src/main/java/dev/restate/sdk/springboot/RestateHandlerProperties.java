@@ -44,31 +44,6 @@ public class RestateHandlerProperties {
       @Nullable Duration workflowRetention,
       @Nullable Duration journalRetention,
       @Nullable Boolean ingressPrivate,
-      @Nullable Boolean enableLazyState,
-      @Nullable RetryPolicyProperties retryPolicy) {
-    this(
-        documentation,
-        metadata,
-        inactivityTimeout,
-        abortTimeout,
-        idempotencyRetention,
-        workflowRetention,
-        journalRetention,
-        ingressPrivate,
-        null,
-        enableLazyState,
-        retryPolicy);
-  }
-
-  public RestateHandlerProperties(
-      @Nullable String documentation,
-      @Nullable Map<String, String> metadata,
-      @Nullable Duration inactivityTimeout,
-      @Nullable Duration abortTimeout,
-      @Nullable Duration idempotencyRetention,
-      @Nullable Duration workflowRetention,
-      @Nullable Duration journalRetention,
-      @Nullable Boolean ingressPrivate,
       @Nullable Boolean preemptable,
       @Nullable Boolean enableLazyState,
       @Nullable RetryPolicyProperties retryPolicy) {

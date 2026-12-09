@@ -14,14 +14,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import dev.restate.sdk.core.generated.manifest.*;
 import dev.restate.sdk.endpoint.definition.*;
 import dev.restate.serde.Serde;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jspecify.annotations.Nullable;
 
 final class EndpointManifest {
+
+  private static final Logger LOG = LogManager.getLogger(EndpointManifest.class);
 
   private static final Input EMPTY_INPUT = new Input();
   private static final Output EMPTY_OUTPUT = new Output().withSetContentTypeIfEmpty(false);
@@ -43,7 +48,11 @@ final class EndpointManifest {
     // Verify that the user didn't set fields that we don't support in the discovery version we set.
     // Fields that are safe to ignore on older runtimes (e.g. preemptable) are not verified here,
     // they're dropped by DiscoveryProtocol.serializeManifest instead.
+    List<String> preemptableUsedIn = new ArrayList<>();
     for (var service : manifest.getServices()) {
+      if (service.getPreemptable() != null) {
+        preemptableUsedIn.add(service.getName());
+      }
       if (version.getNumber() < DiscoveryProtocol.Version.V2.getNumber()) {
         verifyFieldNotSet(
             "metadata",
@@ -67,6 +76,9 @@ final class EndpointManifest {
             "retry policy exponentiation factor", service.getRetryPolicyExponentiationFactor());
       }
       for (var handler : service.getHandlers()) {
+        if (handler.getPreemptable() != null) {
+          preemptableUsedIn.add(service.getName() + "/" + handler.getName());
+        }
         if (version.getNumber() < DiscoveryProtocol.Version.V2.getNumber()) {
           verifyFieldNotSet(
               "metadata",
@@ -90,6 +102,16 @@ final class EndpointManifest {
               "retry policy exponentiation factor", handler.getRetryPolicyExponentiationFactor());
         }
       }
+    }
+
+    // Older servers reject unknown manifest fields, so preemptable is stripped below V6. This is
+    // harmless: those servers never preempt invocations anyway. Warn if the user set it.
+    if (version.getNumber() < DiscoveryProtocol.Version.V6.getNumber()
+        && !preemptableUsedIn.isEmpty()) {
+      LOG.warn(
+          "The 'preemptable' option is set on {}, but the Restate server doesn't support it"
+              + " (requires Restate >= 1.8.2). The option will be ignored.",
+          String.join(", ", preemptableUsedIn));
     }
 
     return manifest;

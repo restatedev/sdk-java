@@ -28,8 +28,6 @@ public class DiscoveryProtocol {
     V2("application/vnd.restate.endpointmanifest.v2+json"),
     V3("application/vnd.restate.endpointmanifest.v3+json"),
     V4("application/vnd.restate.endpointmanifest.v4+json"),
-    // V5 adds eagerStateKeysWhitelist, which this SDK doesn't implement. It's not supported, so
-    // runtimes offering at most V5 keep negotiating V4. Declared because getNumber() is ordinal.
     V5("application/vnd.restate.endpointmanifest.v5+json"),
     V6("application/vnd.restate.endpointmanifest.v6+json");
 
@@ -45,10 +43,6 @@ public class DiscoveryProtocol {
 
     public int getNumber() {
       return ordinal() + 1;
-    }
-
-    public boolean isSupported() {
-      return this != V5;
     }
 
     public static final Version MIN = Version.V1;
@@ -84,8 +78,7 @@ public class DiscoveryProtocol {
 
       if (optionalVersion.isPresent()) {
         final Version version = optionalVersion.get();
-        if (version.isSupported()
-            && (maxVersion == null || version.getNumber() > maxVersion.getNumber())) {
+        if (maxVersion == null || version.getNumber() > maxVersion.getNumber()) {
           maxVersion = version;
         }
       }

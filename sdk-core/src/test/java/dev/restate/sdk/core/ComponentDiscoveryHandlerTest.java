@@ -63,7 +63,7 @@ class ComponentDiscoveryHandlerTest {
             DiscoveryProtocol.selectSupportedServiceDiscoveryProtocolVersion(
                 "application/vnd.restate.endpointmanifest.v4+json, "
                     + "application/vnd.restate.endpointmanifest.v5+json"))
-        .isEqualTo(DiscoveryProtocol.Version.V4);
+        .isEqualTo(DiscoveryProtocol.Version.V5);
   }
 
   @Test
