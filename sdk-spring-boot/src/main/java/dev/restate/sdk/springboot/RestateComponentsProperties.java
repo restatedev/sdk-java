@@ -36,6 +36,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * restate.components.MyService.idempotency-retention=1d
  * restate.components.MyService.journal-retention=7d
  * restate.components.MyService.ingress-private=false
+ * restate.components.MyService.preemptable=false
  * restate.components.MyService.enable-lazy-state=true
  * restate.components.MyService.documentation=My service description
  * restate.components.MyService.metadata.version=1.0
@@ -65,6 +66,7 @@ public class RestateComponentsProperties {
   @Nullable private Duration workflowRetention;
   @Nullable private Duration journalRetention;
   @Nullable private Boolean ingressPrivate;
+  @Nullable private Boolean preemptable;
   @Nullable private Boolean enableLazyState;
   @Nullable private RetryPolicyProperties retryPolicy;
 
@@ -273,6 +275,28 @@ public class RestateComponentsProperties {
    */
   public void setIngressPrivate(@Nullable Boolean ingressPrivate) {
     this.ingressPrivate = ingressPrivate;
+  }
+
+  /**
+   * Default preemptable setting for all services. Can be overridden per-service in {@link
+   * #getComponents()}.
+   *
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
+   *
+   * @see RestateComponentProperties#getPreemptable()
+   */
+  public @Nullable Boolean getPreemptable() {
+    return preemptable;
+  }
+
+  /**
+   * Default preemptable setting for all services. Can be overridden per-service in {@link
+   * #getComponents()}.
+   *
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
+   */
+  public void setPreemptable(@Nullable Boolean preemptable) {
+    this.preemptable = preemptable;
   }
 
   /**

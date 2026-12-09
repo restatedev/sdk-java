@@ -166,6 +166,22 @@ var ServiceDefinition.Configurator.ingressPrivate: Boolean?
   }
 
 /**
+ * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+ * suspending it before [inactivityTimeout] expires, in order to free up capacity for other
+ * invocations. Disabling preemption keeps this invocation's resources held while it waits, at the
+ * cost of capacity for other invocations.
+ *
+ * *Note:* Supported only with restate-server >= 1.8.2.
+ */
+var ServiceDefinition.Configurator.preemptable: Boolean?
+  get() {
+    return this.preemptable()
+  }
+  set(value) {
+    this.preemptable(value)
+  }
+
+/**
  * Retry policy used by Restate when invoking this service.
  *
  * <p><b>NOTE:</b> You can set this field only if you register this service against
@@ -313,6 +329,24 @@ var HandlerDefinition.Configurator.ingressPrivate: Boolean?
   }
   set(value) {
     this.ingressPrivate(value)
+  }
+
+/**
+ * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+ * suspending it before [inactivityTimeout] expires, in order to free up capacity for other
+ * invocations. Disabling preemption keeps this invocation's resources held while it waits, at the
+ * cost of capacity for other invocations.
+ *
+ * If unset, the service-level `preemptable` setting applies, which defaults to `true`.
+ *
+ * *Note:* Supported only with restate-server >= 1.8.2.
+ */
+var HandlerDefinition.Configurator.preemptable: Boolean?
+  get() {
+    return this.preemptable()
+  }
+  set(value) {
+    this.preemptable(value)
   }
 
 /**

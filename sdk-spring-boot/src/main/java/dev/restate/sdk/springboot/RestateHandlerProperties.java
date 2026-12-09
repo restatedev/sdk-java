@@ -29,6 +29,7 @@ public class RestateHandlerProperties {
   @Nullable private Duration workflowRetention;
   @Nullable private Duration journalRetention;
   @Nullable private Boolean ingressPrivate;
+  @Nullable private Boolean preemptable;
   @Nullable private Boolean enableLazyState;
   @Nullable private RetryPolicyProperties retryPolicy;
 
@@ -43,6 +44,7 @@ public class RestateHandlerProperties {
       @Nullable Duration workflowRetention,
       @Nullable Duration journalRetention,
       @Nullable Boolean ingressPrivate,
+      @Nullable Boolean preemptable,
       @Nullable Boolean enableLazyState,
       @Nullable RetryPolicyProperties retryPolicy) {
     this.documentation = documentation;
@@ -53,6 +55,7 @@ public class RestateHandlerProperties {
     this.workflowRetention = workflowRetention;
     this.journalRetention = journalRetention;
     this.ingressPrivate = ingressPrivate;
+    this.preemptable = preemptable;
     this.enableLazyState = enableLazyState;
     this.retryPolicy = retryPolicy;
   }
@@ -250,6 +253,36 @@ public class RestateHandlerProperties {
   }
 
   /**
+   * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+   * suspending it before {@link #getInactivityTimeout()} expires, in order to free up capacity for
+   * other invocations. Disabling preemption keeps this invocation's resources held while it waits,
+   * at the cost of capacity for other invocations.
+   *
+   * <p>If unset, the service-level {@code preemptable} setting applies, which defaults to {@code
+   * true}.
+   *
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
+   */
+  public @Nullable Boolean getPreemptable() {
+    return preemptable;
+  }
+
+  /**
+   * When enabled, Restate may preempt the invocation when idle (e.g. awaiting a call or a signal),
+   * suspending it before {@link #getInactivityTimeout()} expires, in order to free up capacity for
+   * other invocations. Disabling preemption keeps this invocation's resources held while it waits,
+   * at the cost of capacity for other invocations.
+   *
+   * <p>If unset, the service-level {@code preemptable} setting applies, which defaults to {@code
+   * true}.
+   *
+   * <p><b>Note:</b> Supported only with restate-server >= 1.8.2.
+   */
+  public void setPreemptable(@Nullable Boolean preemptable) {
+    this.preemptable = preemptable;
+  }
+
+  /**
    * When set to {@code true}, lazy state will be enabled for all invocations to this handler. This
    * is relevant only for workflows and virtual objects.
    *
@@ -302,6 +335,7 @@ public class RestateHandlerProperties {
         && Objects.equals(getWorkflowRetention(), that.getWorkflowRetention())
         && Objects.equals(getJournalRetention(), that.getJournalRetention())
         && Objects.equals(getIngressPrivate(), that.getIngressPrivate())
+        && Objects.equals(getPreemptable(), that.getPreemptable())
         && Objects.equals(getEnableLazyState(), that.getEnableLazyState())
         && Objects.equals(getRetryPolicy(), that.getRetryPolicy());
   }
@@ -317,6 +351,7 @@ public class RestateHandlerProperties {
         getWorkflowRetention(),
         getJournalRetention(),
         getIngressPrivate(),
+        getPreemptable(),
         getEnableLazyState(),
         getRetryPolicy());
   }
@@ -341,6 +376,8 @@ public class RestateHandlerProperties {
         + journalRetention
         + ", ingressPrivate="
         + ingressPrivate
+        + ", preemptable="
+        + preemptable
         + ", enableLazyState="
         + enableLazyState
         + ", retryPolicy="
