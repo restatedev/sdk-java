@@ -94,12 +94,13 @@ public class RestateEndpointConfiguration {
       var restateServiceDefinitionClazz = serviceNameAndBean.getValue().getKey();
       var serviceInstance = serviceNameAndBean.getValue().getValue();
       var isKotlinClass = ReflectionUtils.isKotlinClass(restateServiceDefinitionClazz);
+      var isWorkflow = ReflectionUtils.hasWorkflowAnnotation(restateServiceDefinitionClazz);
 
       String specificExecutor = null;
 
       // Apply global defaults first, per-service config layered on top
       Consumer<ServiceDefinition.Configurator> configurator =
-          conf -> configureServiceDefaults(conf, restateComponentsProperties);
+          conf -> configureServiceDefaults(conf, restateComponentsProperties, isWorkflow);
 
       var componentProperties = restateComponentsProperties.getComponents().get(serviceName);
       if (componentProperties != null) {
@@ -223,7 +224,9 @@ public class RestateEndpointConfiguration {
   }
 
   private static void configureServiceDefaults(
-      ServiceDefinition.Configurator configurator, RestateComponentsProperties properties) {
+      ServiceDefinition.Configurator configurator,
+      RestateComponentsProperties properties,
+      boolean isWorkflow) {
     if (properties.getDocumentation() != null) {
       configurator.documentation(properties.getDocumentation());
     }
@@ -239,7 +242,8 @@ public class RestateEndpointConfiguration {
     if (properties.getIdempotencyRetention() != null) {
       configurator.idempotencyRetention(properties.getIdempotencyRetention());
     }
-    if (properties.getWorkflowRetention() != null) {
+    // Workflow retention can only be set on workflows, so the default skips other services
+    if (isWorkflow && properties.getWorkflowRetention() != null) {
       configurator.workflowRetention(properties.getWorkflowRetention());
     }
     if (properties.getJournalRetention() != null) {
