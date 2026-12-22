@@ -107,7 +107,7 @@ jobs:
 
       - name: Run test tool
         continue-on-error: ${{ inputs.continueOnError == 'true' }}
-        uses: restatedev/e2e/sdk-tests@v2.4
+        uses: restatedev/e2e/sdk-tests@v2.5
         with:
           envVars: ${{ inputs.envVars }}
           # .tools/exclusions.yaml lists features the SDK doesn't support at all. On the legacy
