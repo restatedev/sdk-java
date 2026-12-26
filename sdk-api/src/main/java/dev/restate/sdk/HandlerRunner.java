@@ -10,6 +10,7 @@ package dev.restate.sdk;
 
 import dev.restate.common.Slice;
 import dev.restate.common.function.*;
+import dev.restate.sdk.common.AbortedExecutionException;
 import dev.restate.sdk.common.HandlerRequest;
 import dev.restate.sdk.common.TerminalException;
 import dev.restate.sdk.endpoint.definition.HandlerContext;
@@ -22,9 +23,11 @@ import dev.restate.serde.Serde;
 import dev.restate.serde.SerdeFactory;
 import io.opentelemetry.context.Scope;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.ServiceLoader;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -87,88 +90,124 @@ public class HandlerRunner<REQ, RES>
                   }
                 });
 
+    var workers = new InvocationWorkers();
+    onClosedInvocationStreamHook.set(workers::interrupt);
+    Executor runExecutor =
+        command ->
+            serviceExecutor.execute(
+                () -> {
+                  try (var active = workers.enter()) {
+                    if (active != null) command.run();
+                  }
+                });
+
     serviceExecutor.execute(
         () -> {
-          PayloadCodec payloadCodec = handlerContext.payloadCodec();
-
-          // Decode the request body. Decoding failures are not terminal, the invocation is retried
-          HandlerRequest request;
-          try {
-            request = decodeRequest(handlerContext.request(), payloadCodec);
-          } catch (Throwable e) {
-            returnFuture.completeExceptionally(e);
-            return;
-          }
-
-          // Any context switching, if necessary, will be done by ResolvedEndpointHandler
-          Context ctx =
-              new ContextImpl(
-                  handlerContext,
-                  request,
-                  serviceExecutor,
-                  contextSerdeFactory,
-                  runInterceptor,
-                  runContextPropagator);
-
-          AtomicReference<Slice> resultHolder = new AtomicReference<>();
-
-          HandlerInterceptor.Next userBlock =
-              () -> {
-                // Parse input
-                REQ req;
-                try {
-                  req = requestSerde.deserialize(request.body());
-                } catch (Throwable e) {
-                  LOG.warn("Cannot deserialize input", e);
-                  throw new TerminalException(
-                      TerminalException.BAD_REQUEST_CODE,
-                      "Cannot deserialize input: " + e.getMessage());
-                }
-
-                // Execute user code. The user runner declares throws Throwable so we
-                // sneaky-throw any non-Exception throwables (Errors,
-                // AbortedExecutionException) to propagate them through Next.proceed()
-                // which is declared throws Exception.
-                RES res;
-                try {
-                  ContextThreadLocal.setContext(ctx);
-                  res = this.runner.apply(ctx, req);
-                } catch (Throwable t1) {
-                  sneakyThrow(t1);
-                  return;
-                } finally {
-                  ContextThreadLocal.clearContext();
-                }
-
-                // Serialize output
-                try {
-                  resultHolder.set(responseSerde.serialize(res));
-                } catch (Throwable e) {
-                  LOG.warn("Cannot serialize output", e);
-                  throw new TerminalException(
-                      TerminalException.INTERNAL_SERVER_ERROR_CODE,
-                      "Cannot serialize output: " + e.getMessage());
-                }
-              };
-
-          try {
-            handlerInterceptor.aroundHandler(
-                new HandlerInterceptor.Context(request, handlerContext.attemptHeaders()),
-                userBlock);
+          Slice output;
+          try (var active = workers.enter()) {
+            if (active == null) throw AbortedExecutionException.INSTANCE;
+            output = invokeHandler(handlerContext, requestSerde, responseSerde, runExecutor);
           } catch (Throwable t) {
             returnFuture.completeExceptionally(t);
             return;
           }
-
-          // Encode the output. Encoding failures are not terminal, the invocation is retried
-          try {
-            returnFuture.complete(encodeOutput(resultHolder.get(), payloadCodec));
-          } catch (Throwable t) {
-            returnFuture.completeExceptionally(t);
-          }
+          // Completing the future can synchronously close the stream.
+          returnFuture.complete(output);
         });
-
     return returnFuture;
+  }
+
+  private @Nullable Slice invokeHandler(
+      HandlerContext handlerContext,
+      Serde<REQ> requestSerde,
+      Serde<RES> responseSerde,
+      Executor runExecutor)
+      throws Exception {
+    PayloadCodec payloadCodec = handlerContext.payloadCodec();
+    // Codec failures propagate to the runtime so the invocation can be retried.
+    HandlerRequest request = decodeRequest(handlerContext.request(), payloadCodec);
+    Context ctx =
+        new ContextImpl(
+            handlerContext,
+            request,
+            runExecutor,
+            contextSerdeFactory,
+            runInterceptor,
+            runContextPropagator);
+
+    AtomicReference<Slice> resultHolder = new AtomicReference<>();
+
+    HandlerInterceptor.Next userBlock =
+        () -> {
+          // Parse input
+          REQ req;
+          try {
+            req = requestSerde.deserialize(request.body());
+          } catch (Throwable e) {
+            LOG.warn("Cannot deserialize input", e);
+            throw new TerminalException(
+                TerminalException.BAD_REQUEST_CODE, "Cannot deserialize input: " + e.getMessage());
+          }
+
+          // Execute user code. The user runner declares throws Throwable so we
+          // sneaky-throw any non-Exception throwables (Errors,
+          // AbortedExecutionException) to propagate them through Next.proceed()
+          // which is declared throws Exception.
+          RES res;
+          try {
+            ContextThreadLocal.setContext(ctx);
+            res = this.runner.apply(ctx, req);
+          } catch (Throwable t1) {
+            sneakyThrow(t1);
+            return;
+          } finally {
+            ContextThreadLocal.clearContext();
+          }
+
+          // Serialize output
+          try {
+            resultHolder.set(responseSerde.serialize(res));
+          } catch (Throwable e) {
+            LOG.warn("Cannot serialize output", e);
+            throw new TerminalException(
+                TerminalException.INTERNAL_SERVER_ERROR_CODE,
+                "Cannot serialize output: " + e.getMessage());
+          }
+        };
+
+    handlerInterceptor.aroundHandler(
+        new HandlerInterceptor.Context(request, handlerContext.attemptHeaders()), userBlock);
+    return encodeOutput(resultHolder.get(), payloadCodec);
+  }
+
+  /** Tracks interruptible work for a single invocation on a potentially shared executor. */
+  private static final class InvocationWorkers {
+    interface Registration extends AutoCloseable {
+      @Override
+      void close();
+    }
+
+    private final Set<Thread> active = new HashSet<>();
+    private boolean closed;
+
+    synchronized @Nullable Registration enter() {
+      if (closed) return null;
+      Thread thread = Thread.currentThread();
+      // A direct executor can run a nested action on the handler thread.
+      if (!active.add(thread)) return () -> {};
+      return () -> leave(thread);
+    }
+
+    private synchronized void leave(Thread thread) {
+      active.remove(thread);
+    }
+
+    synchronized void interrupt() {
+      if (closed) return;
+      closed = true;
+      // Finish interrupting before a worker can leave and take unrelated work.
+      active.forEach(Thread::interrupt);
+    }
   }
 
   private static HandlerRequest decodeRequest(HandlerRequest request, PayloadCodec payloadCodec) {
@@ -249,6 +288,9 @@ public class HandlerRunner<REQ, RES>
    * {@link Executors#newCachedThreadPool()} for Java &lt; 21. The bounded pool is shared among all
    * {@link HandlerRunner} instances, and is used by {@link Restate#run}/{@link Context#run} as
    * well.
+   *
+   * <p>When the invocation stream closes, the SDK interrupts threads still executing its handler or
+   * run actions. Blocking work can respond to that interrupt to stop early.
    *
    * <p>{@link HandlerInterceptor.Factory} and {@link RunInterceptor.Factory} registered via SPI are
    * also loaded by default.
